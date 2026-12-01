@@ -26,6 +26,13 @@
 
 #include <memory>
 
+namespace lsl
+{
+
+    struct stream_outlet;
+
+} /* namespace lsl */
+
 // avoid namespace pollution
 namespace Labsim::project::umbrella
 {
@@ -109,6 +116,10 @@ namespace Labsim::project::umbrella
         // the current platform processor
 
         std::shared_ptr< AbstractMotionPlatformProcessor > m_pProcessor{nullptr};
+
+        // the LSL outlet streaming object
+
+        std::shared_ptr< lsl::stream_outlet > m_pStream{nullptr};
 
     }; /* class MotionPlatformManager */
 

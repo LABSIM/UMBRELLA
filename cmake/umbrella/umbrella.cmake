@@ -153,15 +153,18 @@ target_compile_definitions(
 target_link_libraries(
     Umbrella
     PRIVATE
+        Ouranos::log
+        Ouranos::pattern
         Boost::headers
         Boost::thread
         Boost::filesystem
         Boost::program_options
         Poco::Net
+        LSL::lsl
+        loguru::loguru
+        pugixml::pugixml
         dl
         pthread
-        Ouranos::log
-        Ouranos::pattern
 )
 
 ####################################################################

@@ -36,6 +36,22 @@ find_package(
 		Net
 )
 
+# LSL
+find_package(
+	LSL
+	REQUIRED
+)
+
+# shitty LSL depedencies handling... 
+find_package(
+	pugixml
+	REQUIRED
+)
+find_package(
+	loguru
+	REQUIRED
+)
+
 # Doxygen
 find_package(
 	Doxygen

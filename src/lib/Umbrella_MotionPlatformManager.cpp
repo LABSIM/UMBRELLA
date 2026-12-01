@@ -30,12 +30,16 @@
 #include <boost/exception/all.hpp>
 #include <boost/numeric/conversion/cast.hpp>
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <dlfcn.h>
 #include <format>
 #include <fstream>
+#include <lsl_cpp.h>
+#include <ranges>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <vector>
@@ -168,6 +172,7 @@ namespace Labsim::project::umbrella
         LogDebug("[Umbrella]"sv)
             << "MotionPlatformManager::Configure(): entry"sv;
 
+        // constant
         static constexpr auto const _s_default_maxSpeed = 65535_UI16;
 
         // upstream
@@ -209,6 +214,7 @@ namespace Labsim::project::umbrella
         static std::string               setting_ip;
         static std::wstring              setting_sn;
         static std::chrono::milliseconds setting_idle_duration;
+        static std::chrono::milliseconds setting_target_period;
 
         { /* lock */
 
@@ -220,62 +226,136 @@ namespace Labsim::project::umbrella
             setting_ip            = handle->getOptions().getFSDIPlatformIP();
             setting_sn            = handle->getOptions().getFSDIPlatformSN();
             setting_idle_duration = handle->getOptions().getIdleInitDuration();
+            setting_target_period = handle->getOptions().getTargetLoopPeriod();
 
         } /* release */
 
         // check if offline sim is true
-        if(setting_is_debug)
+        if(!setting_is_debug)
         {
-            // log
-            LogInfo("[Umbrella]"sv)
-                << "MotionPlatformManager::Connect(): offline simulation required, do not attempt to connect."sv;
+            // try ethernet first
+            if(!connectNET(this->m_pPlatform->m_fsdi_apis, setting_index, setting_ip.data()))
+            {
+                // failsafe over USB ?
+                if(!connectUSB(this->m_pPlatform->m_fsdi_apis, setting_index, setting_sn.data()))
+                {
+                    // log
+                    LogError("[Umbrella]"sv)
+                        << "MotionPlatformManager::Connect(): Failed to connect to platform"sv;
 
-            // if this point is reached, then its a skip !
-            return true;
+                    // fail...
+                    return false;
 
-        } /* if() */
+                } /* if() */
 
-        // try ethernet first
-        if(!connectNET(this->m_pPlatform->m_fsdi_apis, setting_index, setting_ip.data()))
-        {
-            // failsafe over USB ?
-            if(!connectUSB(this->m_pPlatform->m_fsdi_apis, setting_index, setting_sn.data()))
+                // log
+                LogInfo("[Umbrella]"sv)
+                    << "MotionPlatformManager::Connect(): successfuly connected to platform over USB."sv;
+            }
+            else
+            {
+                // log
+                LogInfo("[Umbrella]"sv)
+                    << "MotionPlatformManager::Connect(): successfuly connected to platform over ethernet."sv;
+
+            } /* if() */
+
+            // platform init idle
+            std::this_thread::sleep_for(setting_idle_duration);
+
+            // should always be 1 !
+            if(this->m_pPlatform->m_fsdi_apis.size() != setting_count)
             {
                 // log
                 LogError("[Umbrella]"sv)
-                    << "MotionPlatformManager::Connect(): Failed to connect to platform"sv;
+                    << "MotionPlatformManager::Connect(): APIs does not match our..."sv;
 
                 // fail...
                 return false;
 
             } /* if() */
-
-            // log
-            LogInfo("[Umbrella]"sv)
-                << "MotionPlatformManager::Connect(): successfuly connected to platform over USB."sv;
         }
         else
         {
             // log
             LogInfo("[Umbrella]"sv)
-                << "MotionPlatformManager::Connect(): successfuly connected to platform over ethernet."sv;
+                << "MotionPlatformManager::Connect(): offline simulation required, do not attempt to connect to platform."sv;
 
         } /* if() */
 
-        // init idle
-        std::this_thread::sleep_for(setting_idle_duration);
+        //
+        // LSL connnection
+        //
 
-        // should always be 1 !
-        if(this->m_pPlatform->m_fsdi_apis.size() != setting_count)
+        // invariant
+        static constexpr double const _1_constant               = 1.0;
+        static auto const             _s_platform_name          = "MotionSystems PS-6TM-550"s;
+        static auto const             _s_platform_type          = "6DoF motion-platform"s;
+        static constexpr auto         _s_platform_channel_count = 30_UI32;
+        static auto const             _s_platform_freq          = boost::numeric_cast< double >(_1_constant / (setting_target_period / 1.0s));
+
+        // clang-format off
+        static constexpr auto _s_platform_channels_info 
+            = std::array{ 
+                 std::array{ "requested_roll"sv,       "rad"sv          },
+                 std::array{ "requested_pitch"sv,      "rad"sv          },
+                 std::array{ "requested_yaw"sv,        "rad"sv          },
+                 std::array{ "requested_heave"sv,      "mm"sv           },
+                 std::array{ "requested_sway"sv,       "mm"sv           },
+                 std::array{ "requested_surge"sv,      "mm"sv           },
+                 std::array{ "required_motor_0_pos"sv, "logical unit"sv },
+                 std::array{ "required_motor_1_pos"sv, "logical unit"sv },
+                 std::array{ "required_motor_2_pos"sv, "logical unit"sv },
+                 std::array{ "required_motor_3_pos"sv, "logical unit"sv },
+                 std::array{ "required_motor_4_pos"sv, "logical unit"sv },
+                 std::array{ "required_motor_5_pos"sv, "logical unit"sv },
+                 std::array{ "actual_motor_0_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_1_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_2_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_3_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_4_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_5_pos"sv,   "logical unit"sv },
+                 std::array{ "actual_motor_0_speed"sv, "logical unit"sv },
+                 std::array{ "actual_motor_1_speed"sv, "logical unit"sv },
+                 std::array{ "actual_motor_2_speed"sv, "logical unit"sv },
+                 std::array{ "actual_motor_3_speed"sv, "logical unit"sv },
+                 std::array{ "actual_motor_4_speed"sv, "logical unit"sv },
+                 std::array{ "actual_motor_5_speed"sv, "logical unit"sv },
+                 std::array{ "actual_roll"sv,          "rad"sv          },
+                 std::array{ "actual_pitch"sv,         "rad"sv          },
+                 std::array{ "actual_yaw"sv,           "rad"sv          },
+                 std::array{ "actual_heave"sv,         "mm"sv           },
+                 std::array{ "actual_sway"sv,          "mm"sv           },
+                 std::array{ "actual_surge"sv,         "mm"sv           }
+            };
+        // clang-format on
+
+        // make a new stream_info
+        lsl::stream_info lsl_info(
+            _s_platform_name,
+            _s_platform_type,
+            _s_platform_channel_count,
+            _s_platform_freq,
+            lsl::cf_float32,
+            setting_ip
+        );
+
+        // add some description fields
+        lsl_info.desc()
+            .append_child_value("manufacturer"s, "MotionSystems"s)
+            .append_child_value("product"s, "PS-6TM-550"s)
+            .append_child_value("motor count"s, "6"s);
+        lsl::xml_element chns = lsl_info.desc().append_child("channels"s);
+        for(auto const & [chn_name, chn_type]: _s_platform_channels_info)
         {
-            // log
-            LogError("[Umbrella]"sv)
-                << "MotionPlatformManager::Connect(): APIs does not match our..."sv;
+            chns.append_child("channel"s)
+                .append_child_value("label"s, std::string{chn_name})
+                .append_child_value("unit"s, std::string{chn_type});
 
-            // fail...
-            return false;
+        } /* for() */
 
-        } /* if() */
+        // instantiate a new outlet
+        this->m_pStream = std::make_shared< lsl::stream_outlet >(lsl_info);
 
         // log
         LogDebug("[Umbrella]"sv)
@@ -296,8 +376,7 @@ namespace Labsim::project::umbrella
         LogDebug("[Umbrella]"sv)
             << "MotionPlatformManager::Process(): entry"sv;
 
-        // call internal
-
+        // call internal processing
         if(!this->m_pProcessor->Execute(*this->m_pPlatform, _elapsed_tick_count))
         {
             // log
@@ -308,6 +387,60 @@ namespace Labsim::project::umbrella
             return false;
 
         } /* if() */
+
+        // log
+        LogDebug("[Umbrella]"sv)
+            << "MotionPlatformManager::Process(): internal motion processing ok"sv;
+
+        // invariant
+        static constexpr auto _0_constant = 0UZ;
+        static constexpr auto _1_constant = 1UZ;
+        static constexpr auto _2_constant = 2UZ;
+        static constexpr auto _3_constant = 3UZ;
+        static constexpr auto _4_constant = 4UZ;
+        static constexpr auto _5_constant = 5UZ;
+
+        // assign a vector of all data
+        auto lsl_samples
+            = std::vector< float >{
+                this->m_pPlatform->m_fsdi_requestedPosition.roll,
+                this->m_pPlatform->m_fsdi_requestedPosition.pitch,
+                this->m_pPlatform->m_fsdi_requestedPosition.yaw,
+                this->m_pPlatform->m_fsdi_requestedPosition.heave,
+                this->m_pPlatform->m_fsdi_requestedPosition.sway,
+                this->m_pPlatform->m_fsdi_requestedPosition.surge,
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_0_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_1_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_2_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_3_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_4_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.requiredMotorPosition[_5_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_0_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_1_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_2_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_3_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_4_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorPosition[_5_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_0_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_1_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_2_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_3_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_4_constant]),
+                static_cast< float >(this->m_pPlatform->m_fsdi_actualPosition.actualMotorSpeed[_5_constant]),
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.roll,
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.pitch,
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.yaw,
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.heave,
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.sway,
+                this->m_pPlatform->m_fsdi_actualTopTablePosition.surge,
+            };
+
+        // stream through lsl
+        this->m_pStream->push_sample(lsl_samples);
+
+        // log
+        LogDebug("[Umbrella]"sv)
+            << "MotionPlatformManager::Process(): LSL streaming ok"sv;
 
         // log
         LogDebug("[Umbrella]"sv)
@@ -333,6 +466,9 @@ namespace Labsim::project::umbrella
             ForceSeatDI_Delete(api);
 
         } /* for() */
+
+        // clean lsl
+        this->m_pStream.reset();
 
         // log
         LogDebug("[Umbrella]"sv)
