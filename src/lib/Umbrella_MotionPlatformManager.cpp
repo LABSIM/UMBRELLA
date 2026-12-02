@@ -333,7 +333,8 @@ namespace Labsim::project::umbrella
         // make a new stream_info
         lsl::stream_info lsl_info(
             _s_platform_name,
-            _s_platform_type,
+            // _s_platform_type,
+            "EEG",
             _s_platform_channel_count,
             _s_platform_freq,
             lsl::cf_float32,
