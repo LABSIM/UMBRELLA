@@ -24,6 +24,8 @@
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
+#include <lsl_cpp.h>
+#include <map>
 #include <queue>
 #include <string>
 #include <thread>
@@ -70,6 +72,26 @@ main(
             UmbrellaNetworkMessageType::STOP_APP_,
         };
     auto sequence = std::queue< UmbrellaNetworkMessageType >{rg.begin(), rg.end()};
+
+    // discover all streams on the network
+    std::vector< lsl::stream_info > results = lsl::resolve_streams();
+
+    // display them
+    for(auto & stream: results)
+    {
+        std::cout << "LSL -> Here is what was resolved: " << std::endl;
+        std::cout << stream.as_xml() << std::endl;
+
+        // make an inlet to get data from it
+        std::cout << "LSL -> Now creating the inlet..." << std::endl;
+        lsl::stream_inlet inlet(stream);
+
+        // get & display the info
+        std::cout << "LSL -> The information about this stream is displayed in the following: "
+                  << std::endl;
+        lsl::stream_info info = inlet.info();
+        std::cout << info.as_xml() << std::endl;
+    }
 
     // loop !
     while(!sequence.empty())

@@ -86,6 +86,9 @@ target_link_libraries(
     PRIVATE
         Boost::headers
         Poco::Net
+        LSL::lsl
+        loguru::loguru
+        pugixml::pugixml
 )
 
 ####################################################################

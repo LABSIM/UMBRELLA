@@ -303,24 +303,24 @@ namespace Labsim::project::umbrella
                  std::array{ "requested_heave"sv,      "mm"sv           },
                  std::array{ "requested_sway"sv,       "mm"sv           },
                  std::array{ "requested_surge"sv,      "mm"sv           },
-                 std::array{ "required_motor_0_pos"sv, "logical unit"sv },
-                 std::array{ "required_motor_1_pos"sv, "logical unit"sv },
-                 std::array{ "required_motor_2_pos"sv, "logical unit"sv },
-                 std::array{ "required_motor_3_pos"sv, "logical unit"sv },
-                 std::array{ "required_motor_4_pos"sv, "logical unit"sv },
-                 std::array{ "required_motor_5_pos"sv, "logical unit"sv },
-                 std::array{ "actual_motor_0_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_1_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_2_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_3_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_4_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_5_pos"sv,   "logical unit"sv },
-                 std::array{ "actual_motor_0_speed"sv, "logical unit"sv },
-                 std::array{ "actual_motor_1_speed"sv, "logical unit"sv },
-                 std::array{ "actual_motor_2_speed"sv, "logical unit"sv },
-                 std::array{ "actual_motor_3_speed"sv, "logical unit"sv },
-                 std::array{ "actual_motor_4_speed"sv, "logical unit"sv },
-                 std::array{ "actual_motor_5_speed"sv, "logical unit"sv },
+                 std::array{ "required_motor_0_pos"sv, "logical_unit"sv },
+                 std::array{ "required_motor_1_pos"sv, "logical_unit"sv },
+                 std::array{ "required_motor_2_pos"sv, "logical_unit"sv },
+                 std::array{ "required_motor_3_pos"sv, "logical_unit"sv },
+                 std::array{ "required_motor_4_pos"sv, "logical_unit"sv },
+                 std::array{ "required_motor_5_pos"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_0_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_1_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_2_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_3_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_4_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_5_pos"sv,   "logical_unit"sv },
+                 std::array{ "actual_motor_0_speed"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_1_speed"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_2_speed"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_3_speed"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_4_speed"sv, "logical_unit"sv },
+                 std::array{ "actual_motor_5_speed"sv, "logical_unit"sv },
                  std::array{ "actual_roll"sv,          "rad"sv          },
                  std::array{ "actual_pitch"sv,         "rad"sv          },
                  std::array{ "actual_yaw"sv,           "rad"sv          },
@@ -344,7 +344,7 @@ namespace Labsim::project::umbrella
         lsl_info.desc()
             .append_child_value("manufacturer"s, "MotionSystems"s)
             .append_child_value("product"s, "PS-6TM-550"s)
-            .append_child_value("motor count"s, "6"s);
+            .append_child_value("motor_count"s, "6"s);
         lsl::xml_element chns = lsl_info.desc().append_child("channels"s);
         for(auto const & [chn_name, chn_type]: _s_platform_channels_info)
         {
