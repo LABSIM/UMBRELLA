@@ -29,6 +29,7 @@
 namespace lsl
 {
 
+    struct stream_info;
     struct stream_outlet;
 
 } /* namespace lsl */
@@ -117,9 +118,10 @@ namespace Labsim::project::umbrella
 
         std::shared_ptr< AbstractMotionPlatformProcessor > m_pProcessor{nullptr};
 
-        // the LSL outlet streaming object
+        // the LSL info/outlet pair
 
-        std::shared_ptr< lsl::stream_outlet > m_pStream{nullptr};
+        std::shared_ptr< lsl::stream_info >   m_pStreamInfo{nullptr};
+        std::shared_ptr< lsl::stream_outlet > m_pStreamOutlet{nullptr};
 
     }; /* class MotionPlatformManager */
 

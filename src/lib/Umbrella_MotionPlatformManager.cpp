@@ -32,12 +32,12 @@
 
 #include <array>
 #include <chrono>
+#include <codecvt>
 #include <cstdint>
 #include <cstring>
 #include <dlfcn.h>
 #include <format>
 #include <fstream>
-#include <lsl_cpp.h>
 #include <ranges>
 #include <string>
 #include <string_view>
@@ -45,6 +45,7 @@
 #include <vector>
 
 #include "ForceSeatDI.h"
+#include "lsl_cpp.h"
 
 using namespace std::literals::string_view_literals;
 using namespace std::literals::string_literals;
@@ -288,75 +289,81 @@ namespace Labsim::project::umbrella
         //
 
         // invariant
-        static constexpr double const _1_constant               = 1.0;
-        static auto const             _s_platform_name          = "MotionSystems PS-6TM-550"s;
-        static auto const             _s_platform_type          = "6DoF motion-platform"s;
-        static constexpr auto         _s_platform_channel_count = 30_UI32;
-        static auto const             _s_platform_freq          = boost::numeric_cast< double >(_1_constant / (setting_target_period / 1.0s));
+        static auto const     _s_platform_manufacturer   = "MotionSystems"s;
+        static auto const     _s_platform_product        = "PS-6TM-550"s;
+        static auto const     _s_platform_category       = "motion-platform"s;
+        static auto const     _s_platform_name           = "MotionSystems PS-6TM-550"s;
+        static auto const     _s_platform_DoF            = "6DoF"s;
+        static auto const     _s_platform_meta_data_type = "MotionSystem"s;
+        static auto const     _s_platform_sn             = std::wstring_convert< std::codecvt_utf8_utf16< wchar_t > >{}.to_bytes(setting_sn);
+        static constexpr auto _s_platform_channel_count  = 30_UI32;
+        static auto const     _s_platform_freq           = boost::numeric_cast< double >(1.0L / (setting_target_period / 1.0s));
 
         // clang-format off
         static constexpr auto _s_platform_channels_info 
             = std::array{ 
-                 std::array{ "requested_roll"sv,       "rad"sv          },
-                 std::array{ "requested_pitch"sv,      "rad"sv          },
-                 std::array{ "requested_yaw"sv,        "rad"sv          },
-                 std::array{ "requested_heave"sv,      "mm"sv           },
-                 std::array{ "requested_sway"sv,       "mm"sv           },
-                 std::array{ "requested_surge"sv,      "mm"sv           },
-                 std::array{ "required_motor_0_pos"sv, "logical_unit"sv },
-                 std::array{ "required_motor_1_pos"sv, "logical_unit"sv },
-                 std::array{ "required_motor_2_pos"sv, "logical_unit"sv },
-                 std::array{ "required_motor_3_pos"sv, "logical_unit"sv },
-                 std::array{ "required_motor_4_pos"sv, "logical_unit"sv },
-                 std::array{ "required_motor_5_pos"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_0_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_1_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_2_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_3_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_4_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_5_pos"sv,   "logical_unit"sv },
-                 std::array{ "actual_motor_0_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_1_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_2_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_3_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_4_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_motor_5_speed"sv, "logical_unit"sv },
-                 std::array{ "actual_roll"sv,          "rad"sv          },
-                 std::array{ "actual_pitch"sv,         "rad"sv          },
-                 std::array{ "actual_yaw"sv,           "rad"sv          },
-                 std::array{ "actual_heave"sv,         "mm"sv           },
-                 std::array{ "actual_sway"sv,          "mm"sv           },
-                 std::array{ "actual_surge"sv,         "mm"sv           }
+                 std::array{ "requested_roll"sv,       "rad"sv,          "OrientationR"sv },
+                 std::array{ "requested_pitch"sv,      "rad"sv,          "OrientationP"sv },
+                 std::array{ "requested_yaw"sv,        "rad"sv,          "OrientationH"sv },
+                 std::array{ "requested_heave"sv,      "mm"sv,           "PositionY"sv },
+                 std::array{ "requested_sway"sv,       "mm"sv,           "PositionX"sv },
+                 std::array{ "requested_surge"sv,      "mm"sv,           "PositionZ"sv },
+                 std::array{ "required_motor_0_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "required_motor_1_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "required_motor_2_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "required_motor_3_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "required_motor_4_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "required_motor_5_pos"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_0_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_1_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_2_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_3_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_4_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_5_pos"sv,   "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_0_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_1_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_2_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_3_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_4_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_motor_5_speed"sv, "logical_unit"sv, "ActuatorPosition"sv },
+                 std::array{ "actual_roll"sv,          "rad"sv,          "OrientationR"sv },
+                 std::array{ "actual_pitch"sv,         "rad"sv,          "OrientationP"sv },
+                 std::array{ "actual_yaw"sv,           "rad"sv,          "OrientationH"sv },
+                 std::array{ "actual_heave"sv,         "mm"sv,           "PositionY"sv },
+                 std::array{ "actual_sway"sv,          "mm"sv,           "PositionX"sv },
+                 std::array{ "actual_surge"sv,         "mm"sv,           "PositionZ"sv }
             };
         // clang-format on
 
-        // make a new stream_info
-        lsl::stream_info lsl_info(
-            _s_platform_name,
-            // _s_platform_type,
-            "EEG",
-            _s_platform_channel_count,
-            _s_platform_freq,
-            lsl::cf_float32,
-            setting_ip
-        );
+        // build a new stram info
+        this->m_pStreamInfo
+            = std::make_shared< lsl::stream_info >(
+                _s_platform_name,
+                _s_platform_meta_data_type,
+                _s_platform_channel_count,
+                _s_platform_freq,
+                lsl::cf_float32,
+                _s_platform_sn
+            );
 
         // add some description fields
-        lsl_info.desc()
-            .append_child_value("manufacturer"s, "MotionSystems"s)
-            .append_child_value("product"s, "PS-6TM-550"s)
-            .append_child_value("motor_count"s, "6"s);
-        lsl::xml_element chns = lsl_info.desc().append_child("channels"s);
-        for(auto const & [chn_name, chn_type]: _s_platform_channels_info)
+        this->m_pStreamInfo->desc()
+            .append_child_value("manufacturer"s, _s_platform_manufacturer)
+            .append_child_value("product"s, _s_platform_product)
+            .append_child_value("category"s, _s_platform_category)
+            .append_child_value("degree_of_freedom"s, _s_platform_DoF);
+        lsl::xml_element chns = this->m_pStreamInfo->desc().append_child("channels"s);
+        for(auto const & [chn_name, chn_unit, chn_type]: _s_platform_channels_info)
         {
             chns.append_child("channel"s)
                 .append_child_value("label"s, std::string{chn_name})
-                .append_child_value("unit"s, std::string{chn_type});
+                .append_child_value("unit"s, std::string{chn_unit})
+                .append_child_value("type"s, std::string{chn_type});
 
         } /* for() */
 
         // instantiate a new outlet
-        this->m_pStream = std::make_shared< lsl::stream_outlet >(lsl_info);
+        this->m_pStreamOutlet = std::make_shared< lsl::stream_outlet >(*(this->m_pStreamInfo));
 
         // log
         LogDebug("[Umbrella]"sv)
@@ -437,7 +444,7 @@ namespace Labsim::project::umbrella
             };
 
         // stream through lsl
-        this->m_pStream->push_sample(lsl_samples);
+        this->m_pStreamOutlet->push_sample(lsl_samples);
 
         // log
         LogDebug("[Umbrella]"sv)
@@ -469,7 +476,8 @@ namespace Labsim::project::umbrella
         } /* for() */
 
         // clean lsl
-        this->m_pStream.reset();
+        this->m_pStreamOutlet.reset();
+        this->m_pStreamInfo.reset();
 
         // log
         LogDebug("[Umbrella]"sv)
