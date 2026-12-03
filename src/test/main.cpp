@@ -102,23 +102,26 @@ main(
     auto sequence = std::queue< UmbrellaNetworkMessageType >{rg.begin(), rg.end()};
 
     // discover all streams on the network
-    std::vector< lsl::stream_info > results = lsl::resolve_streams();
+    std::vector< lsl::stream_info >     all_stream = lsl::resolve_streams();
+    std::vector< lsl::stream_inlet >    all_inlet;
+    std::vector< std::vector< float > > all_chunk;
 
-    // display
-    std::cout << "LSL -> Here is what was resolved: " << std::endl;
-    std::cout << results.at(0).as_xml() << std::endl;
+    for(auto const & stream: all_stream)
+    {
+        // display each
+        std::cout << "LSL -> Here is what was resolved: " << std::endl;
+        std::cout << stream.as_xml() << std::endl;
 
-    // make an inlet to get data from it
-    std::cout << "LSL -> Now creating the inlet..." << std::endl;
-    lsl::stream_inlet inlet(results.at(0));
+        // make an inlet to get data from it
+        std::cout << "LSL -> Now creating the inlet..." << std::endl;
+        all_inlet.push_back(lsl::stream_inlet(stream));
 
-    // get & display the info
-    std::cout << "LSL -> The information about this stream is displayed in the following: "
-              << std::endl;
-    lsl::stream_info info = inlet.info();
-    std::cout << info.as_xml() << std::endl;
+        // get & display the info
+        std::cout << "LSL -> The information about this stream is displayed in the following: " << std::endl;
+        lsl::stream_info info = all_inlet.rbegin()->info();
+        std::cout << info.as_xml() << std::endl;
 
-    std::vector< std::vector< float > > chunk_nested_vector;
+    } /* for() */
 
     // loop !
     while(!sequence.empty())
@@ -141,9 +144,14 @@ main(
         {
             pUDPSocket->sendTo(msg_str.data(), msg_str.size(), Poco::Net::SocketAddress("localhost", 12345));
 
-            // pull a chunk into a nested vector - easier, but slower
-            inlet.pull_chunk(chunk_nested_vector);
-            printChunk(chunk_nested_vector);
+            // loop
+            for(auto & inlet: all_inlet)
+            {
+                // pull a chunk into a nested vector - easier, but slower
+                inlet.pull_chunk(all_chunk);
+                printChunk(all_chunk);
+
+            } /* for() */
         }
         catch(Poco::Net::NetException & ex)
         {
