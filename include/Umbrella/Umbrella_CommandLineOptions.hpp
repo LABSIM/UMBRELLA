@@ -66,7 +66,7 @@ namespace Labsim::project::umbrella
         static constexpr auto const _s_default_fsdi_platform_index = 0_UI32;
         static constexpr auto const _s_default_fsdi_platform_count = 1_UI32;
         static constexpr auto const _s_default_fsdi_platform_ip    = "193.0.208.12"sv;
-        static constexpr auto const _s_default_fsdi_platform_sn    = L"250031-000457-315839-323120"sv;
+        static constexpr auto const _s_default_fsdi_platform_sn    = L"480025-000851-383137-343133"sv;
 
         // Stimulation default invariant
 
